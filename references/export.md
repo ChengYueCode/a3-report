@@ -39,7 +39,18 @@
 
 ## 运行与核对
 
-例如从技能目录运行下列命令。若在别处运行，用实际脚本路径替换 `scripts/a3_build.py`，按需删去不需要的输出选项。
+若 Agent 能读取技能目录并运行 Python，可直接请它按下面的说明导出。若 Agent 只能输出文字，可以请它按上面的结构整理出 JSON，再在本地运行脚本。只需文字报告时跳过本节。
+
+在技能包根目录可以先用自带示例试一次。第一条仅需 Python 3.8 或更高版本，生成 Office 文件时再按需安装依赖。
+
+```bash
+python scripts/a3_build.py examples/service.json --md demo/report.md --html demo/report.html
+
+python -m pip install python-pptx openpyxl
+python scripts/a3_build.py examples/service.json --pptx demo/report.pptx --xlsx demo/report.xlsx
+```
+
+生成自己的报告时，使用整理好的 `a3.json`，按需保留输出选项。若在别处运行，用实际脚本路径替换 `scripts/a3_build.py`。
 
 ```bash
 python scripts/a3_build.py a3.json --md report.md --html report.html --pptx report.pptx --xlsx report.xlsx
@@ -49,3 +60,7 @@ python scripts/a3_build.py a3.json --md report.md --html report.html --pptx repo
 - 生成器校验结构，无法判定业务结论真伪。打开文件核对标题、关键数字、表格首末行、证据限制和负责人。检查 HTML 的打印预览。默认 A3 横向，建议关闭浏览器页眉和页脚。过长时保留多页并提示，不截掉末行。
 - PPTX 为单页，空间不足会指明需精简的分区。Excel 设置为一张 A3 横向打印，检查缩放后可读性。系统字体和打印驱动可能改变换行，无法预览时明确说明。
 - 脚本若报错，先核对报错指向的字段或安装依赖。多格式依次生成，核实成功项后再交付。不要把上一次生成的旧文件当作本次成果。
+
+## 开发测试
+
+在仓库根目录运行 `python -m unittest discover -s tests -v`。Office 测试使用上述导出依赖，网页打印测试另需 Chrome、`playwright` 和 `PyMuPDF`。缺少相应依赖时会跳过该组测试。对话行为请参照 [教练试用题](../tests/coaching.md) 单独检查。

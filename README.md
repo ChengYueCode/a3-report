@@ -2,29 +2,35 @@
 
 **用一段教练式对话，带你从“我觉得原因是……”走到“我知道下一步怎么验证”。**
 
-`a3-report` 是一个给 AI 助手使用的精益 A3 技能。你带来一件工作中反复发生的事，AI 每次只追问一个关键点，帮你核对事实、找出偏差从哪一步开始、验证根因。**你来解释现场、选择对策、决定是否推广。** 需要汇报时，再把已经查清的内容整理成你想要的版本。
+`a3-report` 是一套供 AI Agent 使用的精益 A3 改善技能。你带来一件工作中反复发生的事，Agent 每次只追问一个关键点，帮你核对事实、找出偏差从哪一步开始、验证根因。**你来解释现场、选择对策、决定是否推广。** 需要汇报时，再把已经查清的内容整理成你想要的版本。
 
-[安装到项目](#安装到项目) · [看完整教练对话](examples/coaching.md) · [看一页报告](docs/preview.png) · [下载 ZIP](https://github.com/ChengYueCode/a3-report/archive/refs/heads/main.zip)
+[下载技能包](https://github.com/ChengYueCode/a3-report/archive/refs/heads/main.zip) · [看完整教练对话](examples/coaching.md) · [看一页报告](docs/preview.png)
 
-## 第一次怎么用
+## 怎么让你的 Agent 当 A3 教练
 
-只要能说出最近发生的一件事，就可以开始。不用先学会填 A3，也不用提前准备好完整数据。
+### 1. 让 Agent 读到技能
 
-**已经安装技能**，在 Codex 对话里直接发下面这句话。在 Qoder CLI 中把开头换成 `/a3-report`。
+[下载 ZIP](https://github.com/ChengYueCode/a3-report/archive/refs/heads/main.zip) 并解压。根据你的 Agent 支持的功能，任选一种方式即可。
+
+| Agent 能做什么 | 你怎么操作 |
+| --- | --- |
+| 导入技能 | 将包含 `SKILL.md` 的文件夹命名为 `a3-report`，保留里面的子目录。按 Agent 的技能导入方式加载整个文件夹，在对话中选用 `a3-report`。 |
+| 读取本地文件 | 让 Agent 打开解压后的目录，告诉它“请先阅读这个目录里的 SKILL.md，并按需读取 references 里的教练指南。” |
+| 接收附件或文字 | 将 [技能指令](SKILL.md) 和 [教练现场指南](references/a3-coaching.md) 作为附件发给 Agent，或把两份文件的内容粘贴到同一段对话里。需要写报告时再补充 [报告结构](references/a3-types.md)。 |
+
+### 2. 用自己的话说一件具体的事
+
+技能加载后，直接把下面这段发给 Agent。把客服超时换成你正在经历的事情就行。
 
 ```text
-$a3-report 最近客服回复总是超时，我想给新人做培训。请做我的 A3 教练，
-先带我查清楚问题，一次问一个问题，暂时不用写报告。
+请用 a3-report 做我的 A3 改善教练。
+最近客服回复总是超时，我想给新人做培训，但不确定问题到底出在哪里。
+请从最近一次超时开始带我分析，一次问一个问题，暂时不用写报告。
 ```
 
-**还没安装**，可下载并解压仓库，用能读取文件的 AI 助手打开解压后的目录，直接发送下面这段话。
+### 3. 带着现场记录继续聊
 
-```text
-请读取当前目录的 SKILL.md 和它引用的教练指南，做我的 A3 改善教练。
-最近客户总在催进度，我还没想清楚问题出在哪。请带我从最近一次催单开始分析。
-```
-
-接下来只需回答你知道的部分。说“我不知道”也可以，教练会示范怎样查一条记录，或者帮你设计一次小范围观察。只做对话和文字稿无需安装 Python 依赖。
+先说你亲眼看到的情况，手边有工单、时间记录或对照数据就一起提供。说“我不知道”也可以。教练会示范怎样查一条记录，或帮你设计一次小范围观察。你可以随时暂停，查到新证据再回来继续。
 
 ## 教练怎样帮你找到问题
 
@@ -63,35 +69,13 @@ $a3-report 最近客服回复总是超时，我想给新人做培训。请做我
 
 换新会话时，把上次的小结或原报告和新数据一起发来。赶时间可以随时要求直接出讨论稿。即使报告已经写完，尚未验证的原因也会保留为假设。
 
-## 安装到项目
-
-在你日常工作的项目根目录，根据使用的工具选择一条命令。
-
-**[Codex](https://learn.chatgpt.com/docs/build-skills)**
-
-```bash
-git clone https://github.com/ChengYueCode/a3-report.git .agents/skills/a3-report
-```
-
-打开项目会话，输入 `$a3-report 带我分析最近一次交付延期`。
-
-**[Qoder CLI](https://docs.qoder.com/cli/Skills)**
-
-```bash
-git clone https://github.com/ChengYueCode/a3-report.git .qoder/skills/a3-report
-```
-
-新开会话或执行 `/skills reload`，输入 `/a3-report 带我分析最近一次交付延期`。
-
-**其他安装方式**
-
-- 希望所有项目都能使用时，将整个 `a3-report` 文件夹放进用户级技能目录。Codex 使用 `~/.agents/skills/`，Qoder CLI 使用 `~/.qoder/skills/`。
-- 使用 ZIP 安装时，将解压出的 `a3-report-main` 改名为 `a3-report`。如果技能未出现，检查路径是否为 `…/skills/a3-report/SKILL.md`，并保留同级的 `references`、`scripts`、`assets` 和 `examples`。
-- 使用只能接收附件的 AI 助手时，可附上 [技能指令](SKILL.md)、[教练现场指南](references/a3-coaching.md) 和 [报告结构](references/a3-types.md)，请它按这些材料辅导你。能否生成文件取决于助手的执行能力。
-
 ## 需要报告时怎么做
 
-直接告诉 AI 报告给谁看、希望对方做什么决定，以及需要的格式。默认可以得到 Markdown 文字稿，也可按你的栏目、现有模板或以下三种用途整理。
+告诉 Agent 报告给谁看、希望对方做什么决定，以及需要的格式。例如，准备向主管汇报时可以这样说。
+
+> 请把我们刚才查到的事实和试行结果整理成一页，给主管判断是否推广。写清哪些原因有证据，哪些还需要核实，最后列出下一步。按我上传的模板来。
+
+对话和 Markdown 文字稿无需运行脚本。若 Agent 能读取完整技能包并运行 Python，还可以让它按 [导出说明](references/export.md) 生成 HTML、PowerPoint 或 Excel 文件。
 
 | 用途 | 读者最关心什么 | 示例数据 |
 | --- | --- | --- |
@@ -101,26 +85,10 @@ git clone https://github.com/ChengYueCode/a3-report.git .qoder/skills/a3-report
 
 ![客服首次回复超时改善的 A3 报告，含现状、原因证据、试行预测和实测对比。人物与数据均为虚构。](docs/preview.png)
 
-<details>
-<summary>手动生成 Markdown、HTML、PowerPoint 和 Excel</summary>
-
-在本仓库根目录运行以下命令。第一条仅需 Python 3.8 或更高版本。生成 Office 文件时再安装相应依赖。
-
-```bash
-python scripts/a3_build.py examples/service.json --md demo/report.md --html demo/report.html
-
-python -m pip install python-pptx openpyxl
-python scripts/a3_build.py examples/service.json --pptx demo/report.pptx --xlsx demo/report.xlsx
-```
-
-生成的文件在 `demo/` 目录。HTML 支持离线浏览和打印，PowerPoint 表格可编辑，Excel 按 A3 横向单页设置。四种格式共用同一份数据。替换成自己的材料时，请参考 [数据格式与交付检查](references/export.md)。
-
-</details>
-
-## 方法与测试
+## 进一步了解
 
 - 教练通过真实工作帮助当事人独立判断。参见 John Shook 的《Managing to Learn》和精益企业研究所关于 [教练角色](https://www.lean.org/lexicon-terms/coaching/)、[从问题发生点追问原因](https://www.lean.org/the-lean-post/articles/five-whys-animation/) 和 [倒读 A3 检查推理](https://www.lean.org/the-lean-post/articles/test-your-pdca-thinking-by-reading-your-a3-backwards/) 的说明。
 - 小范围试行、先预测再对照实测、确认适用条件后推广的设计参考 IHI 的 [测试改变](https://www.ihi.org/library/model-for-improvement/testing-changes) 和 [纳入日常工作](https://www.ihi.org/library/model-for-improvement/implementing-changes) 指南。
-- 用 [十组教练试用题](tests/coaching.md) 检查对话行为。文件测试在仓库根目录运行 `python -m unittest discover -s tests -v`。Office 测试使用上述导出依赖，网页打印测试另需 Chrome、`playwright` 和 `PyMuPDF`。缺少相应依赖时会跳过该组测试。
+- 想试试 Agent 如何应对缺少数据、判断被推翻或领导要求立即推广等情况，可以用 [十组教练试用题](tests/coaching.md)。
 
 [MIT 许可证](LICENSE)
