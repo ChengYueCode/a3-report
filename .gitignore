@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 
 # Generated outputs
+/demo/
 *.pptx
 *.xlsx
 a3.json

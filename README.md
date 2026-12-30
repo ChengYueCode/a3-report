@@ -1,117 +1,126 @@
-# a3-report
+# A3 改善教练
 
-> 基于丰田 A3 方法论的 AI Agent 技能（Skill）：教练式引导 + 一页结构化报告生成
+**用一段教练式对话，带你从“我觉得原因是……”走到“我知道下一步怎么验证”。**
 
-一套让 AI Agent 像 A3 教练一样工作的方法论技能包。它不替你思考——你提供数据和对问题的思考，AI 负责用提问引导分析路径（5Why 根因追问、OKR 目标、SMART 计划），并输出专业的一页 A3 报告（Markdown / 交互式 HTML / PPTX / Excel）。
+`a3-report` 是一个给 AI 助手使用的精益 A3 技能。你带来一件工作中反复发生的事，AI 每次只追问一个关键点，帮你核对事实、找出偏差从哪一步开始、验证根因。**你来解释现场、选择对策、决定是否推广。** 需要汇报时，再把已经查清的内容整理成你想要的版本。
 
-![预览](docs/preview.png)
+[安装到项目](#安装到项目) · [看完整教练对话](examples/coaching.md) · [看一页报告](docs/preview.png) · [下载 ZIP](https://github.com/ChengYueCode/a3-report/archive/refs/heads/main.zip)
 
-## 特性
+## 第一次怎么用
 
-- **三种 A3 类型**：问题解决型（7 分区 + 5Why）、提案型、状态汇报型，自动判断类型
-- **双模式**：信息充足直接生成；信息不足进入**教练模式**，按五步提问流程引导（理清问题 → 影响 → 目标 → 根因 → 行动）
-- **5Why 追问协议**：逐层追问、复述确认、线索词拦截（"等待/不重视/沟通不畅"不是根因）、反向验证，杜绝 AI 代填 Why 链
-- **OKR 目标结构**：1 个 O + 2-4 个 KR（当前值 → 目标值 + 期限），KR 即监控指标
-- **SMART 计划校验**：每行行动必须有具体动作、交付物、责任人、期限、对应根因/KR
-- **精益最佳实践**：叙事连贯（A3 讲故事不是填格子）、问题陈述=量化差距、根回（nemawashi）共识、活文档随 PDCA 升版本
-- **四种输出格式**：Markdown（权威源）、交互式 HTML（屏幕阅读 + 打印自动切回单页 A3 横版）、PPTX（420×297mm 单页）、Excel（A3 纸型双栏）
-- **行业无关**：纯方法论，不预设制造业或任何场景，适用于 IT/服务/运维/医疗/项目管理等
+只要能说出最近发生的一件事，就可以开始。不用先学会填 A3，也不用提前准备好完整数据。
 
-## 安装
+**已经安装技能**，在 Codex 对话里直接发下面这句话。在 Qoder CLI 中把开头换成 `/a3-report`。
 
-将本仓库复制到 Agent CLI 的技能目录：
+```text
+$a3-report 最近客服回复总是超时，我想给新人做培训。请做我的 A3 教练，
+先带我查清楚问题，一次问一个问题，暂时不用写报告。
+```
+
+**还没安装**，可下载并解压仓库，用能读取文件的 AI 助手打开解压后的目录，直接发送下面这段话。
+
+```text
+请读取当前目录的 SKILL.md 和它引用的教练指南，做我的 A3 改善教练。
+最近客户总在催进度，我还没想清楚问题出在哪。请带我从最近一次催单开始分析。
+```
+
+接下来只需回答你知道的部分。说“我不知道”也可以，教练会示范怎样查一条记录，或者帮你设计一次小范围观察。只做对话和文字稿无需安装 Python 依赖。
+
+## 教练怎样帮你找到问题
+
+下面是一段模拟对话。留意哪条证据改变了当事人的想法。
+
+> **你**　上周 200 单里有 30 单超过 10 分钟才首次回复，规定超时率不能超过 5%。其中 21 单是新人接的，我想先给新人培训。
+>
+> **教练**　上周超时率是 15%，高出标准 10 个百分点。要判断新人是否更容易超时，还得看他们一共接了多少单。新人上周接了多少？
+>
+> **你**　新人 150 单，老员工 50 单。
+>
+> **教练**　新人是 21/150，也就是 14%。老员工是 9/50，也就是 18%。这会怎样改变你对培训的判断？
+>
+> **你**　我之前只看了超时单数。我想先查查，客户的时间到底等在了哪一步。
+>
+> **教练**　从客户进线到首次回复，系统里能看到哪些时间记录？
+>
+> **你**　有进线、派单和首次回复时间。我查了那 30 单，有 19 单在派给客服之前就已经超时了。
+
+问题由此变得具体了。**工单还没到客服手里，为什么客户已经等了十分钟？**
+
+接下来，组长把交接表和派单日志对起来，发现换班遗漏和高峰积压都有可能。她选了一个小试验，先约定什么变化才算有效，一周后再带着结果回来。局部指标达到预期，全组仍差 2 单达标。
+
+[读完这次跨两周的教练对话](examples/coaching.md) · [对照最后交给主管的报告](docs/preview.png)
+
+## 一次改善可以分几次聊
+
+| 你现在想做什么 | 接着这样说 |
+| --- | --- |
+| 找到最值得先解决的部分 | “这里是上月退货记录。带我看看问题集中在哪，先别给方案。” |
+| 验证根因 | “可能是换班漏单，也可能是高峰太忙。怎样的记录能分清这两种解释？” |
+| 设计小试验 | “我想先在晚班试一周。帮我想清楚，哪一步应该先变化，还要留意什么代价？” |
+| 暂停，回现场取证 | “请把我们已经确认的事实、还没证实的判断和接下来要查的记录整理成一段小结。” |
+| 带着新证据回来 | “这是上次的小结和试行数据。按原目标和预测复盘，哪些判断需要修正？” |
+| 按自己的模板交稿 | “直接按我们例会的事实、解释、决定、下一步四栏出稿。没有证据的地方标清楚。” |
+
+换新会话时，把上次的小结或原报告和新数据一起发来。赶时间可以随时要求直接出讨论稿。即使报告已经写完，尚未验证的原因也会保留为假设。
+
+## 安装到项目
+
+在你日常工作的项目根目录，根据使用的工具选择一条命令。
+
+**[Codex](https://learn.chatgpt.com/docs/build-skills)**
 
 ```bash
-# 用户级安装
-git clone https://github.com/mdsyw-chase/a3-report.git ~/.qoder/skills/a3-report
-
-# 或项目级安装
-git clone https://github.com/mdsyw-chase/a3-report.git .qoder/skills/a3-report
+git clone https://github.com/ChengYueCode/a3-report.git .agents/skills/a3-report
 ```
 
-PPTX/Excel 输出需要 Python 依赖：
+打开项目会话，输入 `$a3-report 带我分析最近一次交付延期`。
+
+**[Qoder CLI](https://docs.qoder.com/cli/Skills)**
 
 ```bash
-pip install python-pptx openpyxl
+git clone https://github.com/ChengYueCode/a3-report.git .qoder/skills/a3-report
 ```
 
-重启会话或执行 `/skills reload` 后生效。
+新开会话或执行 `/skills reload`，输入 `/a3-report 带我分析最近一次交付延期`。
 
-## 使用
+**其他安装方式**
 
-```
-/a3-report <问题描述或报告主题>
-```
+- 希望所有项目都能使用时，将整个 `a3-report` 文件夹放进用户级技能目录。Codex 使用 `~/.agents/skills/`，Qoder CLI 使用 `~/.qoder/skills/`。
+- 使用 ZIP 安装时，将解压出的 `a3-report-main` 改名为 `a3-report`。如果技能未出现，检查路径是否为 `…/skills/a3-report/SKILL.md`，并保留同级的 `references`、`scripts`、`assets` 和 `examples`。
+- 使用只能接收附件的 AI 助手时，可附上 [技能指令](SKILL.md)、[教练现场指南](references/a3-coaching.md) 和 [报告结构](references/a3-types.md)，请它按这些材料辅导你。能否生成文件取决于助手的执行能力。
 
-示例：
+## 需要报告时怎么做
 
-```
-/a3-report 客户投诉响应超时问题的根因分析
-/a3-report 建设自动化测试平台的立项提案
-/a3-report XX项目 Q3 阶段进展汇报
-```
+直接告诉 AI 报告给谁看、希望对方做什么决定，以及需要的格式。默认可以得到 Markdown 文字稿，也可按你的栏目、现有模板或以下三种用途整理。
 
-也可以自然语言触发：提到 "A3"、"5Why"、"根因分析"、"改善提案"、"PDCA" 等关键词时技能自动激活。
+| 用途 | 读者最关心什么 | 示例数据 |
+| --- | --- | --- |
+| 问题解决 | 哪个原因有证据，试行后还差多少 | [客服首次回复超时](examples/service.json) |
+| 改善提案 | 需要批准什么，投入与收益怎样验证 | [知识库试点](examples/proposal.json) |
+| 进展汇报 | 相对原计划有何变化，需要什么支持 | [门店验收周报](examples/status.json) |
 
-首次使用时，技能会先说明用法和角色分工，再进入三阶段对话：**确认问题**（背景 + 现状数据）→ **分析**（目标 → 5Why 根因 → 对策）→ **落地**（SMART 计划 → 跟踪），每阶段达成共识后继续。
+![客服首次回复超时改善的 A3 报告，含现状、原因证据、试行预测和实测对比。人物与数据均为虚构。](docs/preview.png)
 
-### 角色分工（关键）
+<details>
+<summary>手动生成 Markdown、HTML、PowerPoint 和 Excel</summary>
 
-这是一套**方法论**，不替你思考。用好它的前提是理解分工：
+在本仓库根目录运行以下命令。第一条仅需 Python 3.8 或更高版本。生成 Office 文件时再安装相应依赖。
 
-| 你（用户）负责 | AI Agent 负责 |
-|---|---|
-| 提供真实数据、事实、现场信息 | 判断 A3 类型、组织报告结构 |
-| 思考自己的问题、回答追问 | 像教练一样逐层追问（5Why），把关方法论质量 |
-| 对目标、根因、对策做最终确认 | 把目标做成 OKR、把计划按 SMART 打磨、生成结果物 |
+```bash
+python scripts/a3_build.py examples/service.json --md demo/report.md --html demo/report.html
 
-> 数据和答案在你那里。AI 不会编造数据——没有的信息会标 `[待确认]` 或继续追问。
-
-### 让 AI Agent 使用本技能
-
-**方式一：作为 Agent CLI 技能（推荐）**
-
-安装到技能目录后（见上），Agent 会自动读取 `SKILL.md` 的 frontmatter，在你提到 A3/5Why/根因分析等场景时自动激活，并按 `SKILL.md` 的五步工作流执行、按需加载 `references/` 与调用 `scripts/`。
-
-**方式二：任意支持自定义指令的 AI（无需 CLI）**
-
-把 `SKILL.md` 的全文作为系统提示词 / 自定义指令粘贴给任意大模型（ChatGPT、Claude 等），再贴上 `references/a3-types.md` 和 `references/a3-coaching.md` 作为参考资料，即可让它按 A3 方法论工作。生成 PPTX/Excel 时，让它输出 `a3.json` 后本地运行 `scripts/a3_build.py`。
-
-**方式三：程序化集成**
-
-在你的应用 / Agent 框架中，把 `SKILL.md` 载入上下文作为角色设定，用户输入作为问题描述，即可复用整套 A3 引导逻辑。
-
-### 高效使用建议
-
-- **准备好数据再开始**：至少带一个量化现状值（当前率/耗时/成本/频次），追问会更快收敛
-- **配合 5Why 追问**：AI 会连续问"为什么"，请基于事实回答，不要急着跳到对策
-- **一次一阶段**：确认问题 → 分析 → 落地，每阶段达成共识再继续，避免返工
-- **想直接出稿**：说"直接生成、别引导"，AI 会用你给的信息一次成稿并标注缺口
-- **迭代升版**：A3 是活文档，对策执行后回来更新数据、升版本号（v1.0 → v1.1）
-
-## 目录结构
-
-```
-a3-report/
-├── SKILL.md                    # 技能入口：工作流程与质量标准
-├── references/
-│   ├── a3-types.md             # 三种 A3 类型分区结构、OKR/SMART 校验、质量清单
-│   └── a3-coaching.md          # 教练模式：五步提问、5Why 追问协议、常见误区应对
-├── assets/
-│   └── a3-template.html        # 交互式 HTML 模板（屏幕阅读 + 单页 A3 打印）
-├── scripts/
-│   └── a3_build.py             # JSON → PPTX/Excel 生成脚本
-└── docs/
-    └── preview.png             # HTML 报告效果预览
+python -m pip install python-pptx openpyxl
+python scripts/a3_build.py examples/service.json --pptx demo/report.pptx --xlsx demo/report.xlsx
 ```
 
-## 方法论来源
+生成的文件在 `demo/` 目录。HTML 支持离线浏览和打印，PowerPoint 表格可编辑，Excel 按 A3 横向单页设置。四种格式共用同一份数据。替换成自己的材料时，请参考 [数据格式与交付检查](references/export.md)。
 
-- 丰田 A3 问题解决法与 PDCA
-- John Shook《Managing to Learn》的 A3 教练对话模式
-- 精益社区（LEI / Planet Lean）关于叙事性、差距陈述、根回共识的最佳实践
-- OKR 与 SMART 原则
+</details>
 
-## License
+## 方法与测试
 
-[MIT](LICENSE)
+- 教练通过真实工作帮助当事人独立判断。参见 John Shook 的《Managing to Learn》和精益企业研究所关于 [教练角色](https://www.lean.org/lexicon-terms/coaching/)、[从问题发生点追问原因](https://www.lean.org/the-lean-post/articles/five-whys-animation/) 和 [倒读 A3 检查推理](https://www.lean.org/the-lean-post/articles/test-your-pdca-thinking-by-reading-your-a3-backwards/) 的说明。
+- 小范围试行、先预测再对照实测、确认适用条件后推广的设计参考 IHI 的 [测试改变](https://www.ihi.org/library/model-for-improvement/testing-changes) 和 [纳入日常工作](https://www.ihi.org/library/model-for-improvement/implementing-changes) 指南。
+- 用 [十组教练试用题](tests/coaching.md) 检查对话行为。文件测试在仓库根目录运行 `python -m unittest discover -s tests -v`。Office 测试使用上述导出依赖，网页打印测试另需 Chrome、`playwright` 和 `PyMuPDF`。缺少相应依赖时会跳过该组测试。
+
+[MIT 许可证](LICENSE)
